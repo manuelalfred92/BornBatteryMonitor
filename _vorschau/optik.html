@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vorschau Optik - Born Battery Monitor</title>
+<style>
+  /* Farben wie in ui/Theme.kt, Masse wie in ui/BatteryPack.kt und ui/Widgets.kt */
+  :root {
+    --bg: #111111; --surface: #1A1A1A; --shade: #242424;
+    --accent: #1897CC; --deep: #0F6EB2;
+    --bright: #2FA80F; --mid: #1B9100; --deepgreen: #0F6B0A;
+    --charge: #00FF21; --warn: #FFB300; --bad: #E05050;
+    --text: #EDEDED; --muted: #9A9A9A; --line: #262626;
+  }
+  body { background:#202020; margin:0; padding:24px; font-family:Roboto,Arial,sans-serif; color:var(--text); }
+  h1 { font-size:15px; font-weight:500; color:#cfcfcf; }
+  .frames { display:flex; gap:28px; flex-wrap:wrap; }
+  .phone { width:360px; background:var(--bg); border-radius:18px; padding:0 12px 18px; box-sizing:border-box; }
+  .tabs { display:flex; gap:18px; font-size:12px; color:var(--muted); padding:10px 0 6px; border-bottom:1px solid var(--line); }
+  .tabs b { color:var(--accent); }
+  .strip { display:flex; align-items:center; gap:8px; font-size:10px; color:var(--muted); padding:7px 0 6px; border-bottom:1px solid var(--line); }
+  .dot { width:9px; height:9px; border-radius:50%; }
+  .strip .who { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .label { font-size:11px; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; padding:10px 0 4px; }
+  .row { display:flex; align-items:center; gap:12px; }
+  .big { font-size:42px; line-height:1.05; font-weight:300; }
+  .cap { font-size:11px; color:var(--muted); }
+  .mono { font-family:Consolas,monospace; }
+  .stats { display:flex; gap:8px; padding:8px 0 4px; }
+  .stat { flex:1; }
+  .stat .k { font-size:9px; color:var(--muted); letter-spacing:.03em; }
+  .stat .v { font-size:16px; font-family:Consolas,monospace; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  td:last-child { text-align:right; font-family:Consolas,monospace; }
+  .info { display:flex; gap:6px; font-size:11px; color:var(--muted); padding:6px 0; }
+  .info i { color:#6f6f6f; font-style:normal; font-size:11px; }
+  .sec { border-bottom:1px solid var(--line); }
+  .head { display:flex; align-items:center; gap:8px; padding:7px 0; cursor:pointer; }
+  .head .t { flex:1; font-size:11px; color:var(--accent); letter-spacing:.04em; text-transform:uppercase; }
+  .head .s { font-size:11px; color:var(--muted); font-family:Consolas,monospace; }
+  .head .a { color:var(--muted); font-size:12px; }
+  .body { padding-bottom:6px; }
+  .hidden { display:none; }
+  .chip { display:inline-flex; align-items:center; gap:5px; font-size:9px; color:var(--muted); margin:0 10px 4px 0; white-space:nowrap; }
+  .sw { width:9px; height:9px; border-radius:2px; display:inline-block; }
+  .bar { height:8px; border-radius:4px; background:var(--shade); overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:var(--mid); }
+  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 12px; font-size:13px; }
+  button.ghost { background:transparent; color:var(--accent); border:1px solid #2f4a58; }
+  .sw2 { font-size:11px; color:var(--muted); }
+  .pack { position:relative; box-sizing:border-box; width:336px; padding:18px 16px; }
+  .gauge { position:relative; box-sizing:border-box; padding:0; }
+  .pack svg { position:absolute; left:0; top:0; }
+  .pack .rows { position:relative; display:flex; flex-direction:column; gap:7px; }
+  .mrow { display:flex; gap:7px; }
+  .module { flex:1; border:1px solid rgba(154,154,154,.4); border-radius:4px; padding:2px; display:flex; flex-direction:column; gap:2px; }
+  .crow { display:flex; gap:2px; }
+  .cell { flex:1; aspect-ratio:1; border-radius:4px; display:flex; align-items:center; justify-content:center;
+          font-family:Consolas,monospace; font-size:8px; }
+  .sel { outline:2px solid var(--accent); }
+</style>
+</head>
+<body>
+<h1>Vorschau der Optik - dieselben Farb- und Masswerte wie <span class="mono">ui/Theme.kt</span>, <span class="mono">ui/Widgets.kt</span>, <span class="mono">ui/BatteryPack.kt</span>. Abschnitte sind anklickbar.</h1>
+<p class="cap" style="margin:6px 0 14px">Echte Geraetbilder bei 360 dp und 411 dp liegen in <span class="mono">_vorschau/emulator/</span>. Die schmale Breite ist die mit den Brechproblemen: Name in der untersten Leiste, Knopfreihe, lange Werte in der Wertetabelle.</p>
+<div class="frames">
+
+  <!-- ============ TAB LIVE ============ -->
+  <div class="phone">
+    <div class="tabs"><span>Adapter</span><b>Live</b><span>Zellen</span><span>Batterie</span><span>Terminal</span></div>
+    <div class="strip"><span class="dot" style="background:var(--mid)"></span><span style="color:var(--mid)">bereit</span><span class="who">vLinker MC+</span><span>BMS FC007B</span></div>
+
+    <div class="row" style="padding-top:10px">
+      <div style="flex:1">
+        <div class="big">68,4 %</div>
+        <div class="cap">SoC BMS</div>
+        <div class="cap">Cockpit 71,2 %</div>
+      </div>
+      <div class="gauge" id="gauge" style="width:118px;height:68px"></div>
+    </div>
+    <div style="border-bottom:1px solid var(--line)"></div>
+    <div class="stats">
+      <div class="stat"><div class="k">Spannung</div><div class="v">397,2 V</div></div>
+      <div class="stat"><div class="k">Strom</div><div class="v" style="color:var(--deep)">-41,5 A</div></div>
+      <div class="stat"><div class="k">Zell-Diff</div><div class="v" style="color:var(--warn)">162 mV</div></div>
+      <div class="stat"><div class="k">Temperatur °C</div><div class="v">21..28</div></div>
+    </div>
+    <div class="row" style="padding:2px 0 6px">
+      <span class="cap">Abfrage</span><span class="sw2">( ·  )</span>
+      <span class="chip" style="margin:0"><i class="sw" style="background:var(--accent);border-radius:9px;width:26px;height:16px"></i></span>
+      <span class="cap">1s</span><span class="cap">2s</span><span class="cap">5s</span>
+    </div>
+    <div class="cap">Runde 47D : 17FE007B 06 62 1E 3B 06 87 AA</div>
+
+    <div class="sec">
+      <div class="head"><span class="t">Batterie</span><span class="a">⌃</span></div>
+      <div class="body">
+        <table>
+          <tr><td>Ladezustand Cockpit (Naeherung)</td><td>71,2 %</td></tr>
+          <tr><td>Zellspannung summe</td><td>416,85 V</td></tr>
+          <tr><td>Status</td><td>Entladen</td></tr>
+          <tr><td>Kilometerstand</td><td>8913 km</td></tr>
+        </table>
+        <div class="info"><i>ⓘ</i><span>Lade- und Entlademengen (DID 1E32) laufen hier nicht mit: 16 Byte, kostet Zeit. Im Tab Batterie.</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="head"><span class="t">Zellen und Temperaturen</span><span class="s">Diff 162 mV</span><span class="a">⌃</span></div>
+      <div class="body">
+        <table>
+          <tr><td>Zelle hoch</td><td>3,903 V (Zelle 14)</td></tr>
+          <tr><td>Zelle tief</td><td>3,741 V (Zelle 92)</td></tr>
+          <tr><td>Temperatur hoch</td><td>28,0 °C</td></tr>
+          <tr><td>Temperatur tief</td><td>21,0 °C</td></tr>
+          <tr><td>Laden bis</td><td>162 A</td></tr>
+          <tr><td>Entladen bis</td><td>290 A</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="head"><span class="t">Anzeige</span><span class="s"></span><span class="a">⌄</span></div>
+      <div class="body hidden">
+        <table><tr><td>Stromrichtung invertieren</td><td>aus</td></tr></table>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="head"><span class="t">Letzte Antworten</span><span class="s">17FE007B 05 62 1E 3B</span><span class="a">⌄</span></div>
+      <div class="body hidden">
+        <table><tr><td>17FE007B 06 62 1E 3B 06 87 AA</td><td>397,2 V</td></tr></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB ZELLEN ============ -->
+  <div class="phone">
+    <div class="tabs"><span>Adapter</span><span>Live</span><b>Zellen</b><span>Batterie</span><span>Terminal</span></div>
+    <div class="strip"><span class="dot" style="background:var(--mid)"></span><span style="color:var(--mid)">bereit</span><span class="who">vLinker MC+</span><span>BMS FC007B</span></div>
+    <div class="row" style="padding-top:10px">
+      <button>Scan starten</button><button class="ghost">Abbrechen</button>
+      <span class="cap" style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Scan fertig: 107 von 108</span>
+    </div>
+
+    <div class="label">Zellpack  ·  107 von 108 Antworten</div>
+    <div class="pack" id="pack"><div class="rows" id="rows"></div></div>
+    <div style="padding-top:6px">
+      <span class="chip"><i class="sw" style="background:var(--bright)"></i>am Mittel</span>
+      <span class="chip"><i class="sw" style="background:var(--deepgreen)"></i>weit</span>
+      <span class="chip"><i class="sw" style="background:var(--warn)"></i>20-50 mV</span>
+    </div>
+    <div>
+      <span class="chip"><i class="sw" style="background:var(--bad)"></i>ueber 50 mV</span>
+      <span class="chip"><i class="sw" style="background:var(--shade)"></i>keine Antwort</span>
+    </div>
+    <table style="margin-top:4px">
+      <tr><td>Zelle 47  (DID 1E6E)</td><td>3,862 V</td></tr>
+      <tr><td>Rohwert</td><td>0AD6</td></tr>
+      <tr><td>Abstand zum Mittel</td><td>+2 mV</td></tr>
+    </table>
+    <div style="border-top:1px solid var(--line);margin-top:8px"></div>
+    <div class="stats">
+      <div class="stat"><div class="k">tiefste Zelle</div><div class="v" style="color:var(--warn)">3,741 V</div></div>
+      <div class="stat"><div class="k">hoechste Zelle</div><div class="v">3,903 V</div></div>
+      <div class="stat"><div class="k">Mittel</div><div class="v">3,860 V</div></div>
+      <div class="stat"><div class="k">Abstand</div><div class="v" style="color:var(--warn)">162 mV</div></div>
+    </div>
+    <div class="cap">Zelle 92 tiefst&nbsp; · &nbsp;Zelle 14 hoechst</div>
+
+    <div class="sec" style="margin-top:6px">
+      <div class="head"><span class="t">Temperaturen · 16 von 16</span><span class="s">21 .. 28 °C</span><span class="a">⌄</span></div>
+      <div class="body hidden"></div>
+    </div>
+    <div class="sec">
+      <div class="head"><span class="t">Scan-Details</span><span class="s">1 ohne Antwort</span><span class="a">⌄</span></div>
+      <div class="body hidden"></div>
+    </div>
+    <div style="padding-top:10px"><button class="ghost">Als CSV speichern</button></div>
+  </div>
+</div>
+<script>
+/* Umriss und Schriftfarben: identisch zu packOutline() und textOn() */
+function outline(w, h) {
+  const p = (x, y) => (x * w).toFixed(2) + ' ' + (y * h).toFixed(2);
+  return [
+    'M', p(0.015, 0.13),
+    'C', p(0.02, 0.035), p(0.06, 0.012), p(0.14, 0.015),
+    'C', p(0.30, 0.028), p(0.42, 0.05), p(0.50, 0.05),
+    'C', p(0.58, 0.05), p(0.70, 0.028), p(0.86, 0.015),
+    'C', p(0.94, 0.012), p(0.98, 0.035), p(0.985, 0.13),
+    'C', p(0.998, 0.40), p(0.99, 0.82), p(0.96, 0.94),
+    'C', p(0.84, 0.992), p(0.62, 0.995), p(0.50, 0.995),
+    'C', p(0.38, 0.995), p(0.16, 0.992), p(0.04, 0.94),
+    'C', p(0.01, 0.82), p(0.002, 0.40), p(0.015, 0.13), 'Z'
+  ].join(' ');
+}
+function textOn(rgb) {
+  const c = rgb.match(/\w\w/g).map(x => parseInt(x, 16));
+  return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 107 ? '#101010' : '#FFFFFF';
+}
+const HEX = { accent:'#1897CC', mid:'#1B9100' };
+
+function frame(el, fillFraction, fill, label) {
+  const w = el.clientWidth, h = el.clientHeight;
+  const d = outline(w, h);
+  const clipId = 'c' + Math.random().toString(36).slice(2);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', w); svg.setAttribute('height', h);
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.style.cssText = 'position:absolute;left:0;top:0';
+  svg.innerHTML =
+    '<defs><clipPath id="' + clipId + '"><path d="' + d + '"/></clipPath></defs>' +
+    (fillFraction === null ? '' :
+      '<g clip-path="url(#' + clipId + ')">' +
+      '<rect width="' + w + '" height="' + h + '" fill="#242424" opacity="0.45"/>' +
+      '<rect y="' + (h * (1 - fillFraction)).toFixed(1) + '" width="' + w + '" height="' + (h * fillFraction).toFixed(1) + '" fill="' + fill + '"/>' +
+      '</g>') +
+    '<path d="' + d + '" fill="none" stroke="rgba(154,154,154,0.8)" stroke-width="1.6"/>';
+  el.appendChild(svg);
+  if (label) {
+    const t = document.createElement('div');
+    t.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
+      'font-family:Consolas,monospace;font-size:13px;color:' + textOn(fill);
+    t.textContent = label;
+    el.appendChild(t);
+  }
+}
+
+const mean = 3.860;
+const volts = [];
+for (let i = 0; i < 108; i++) {
+  let v = mean + (Math.sin(i * 1.7) * 0.006 + ((i * 37) % 11 - 5) * 0.0012);
+  if (i === 91) v = 3.741;
+  if (i === 13) v = 3.903;
+  if (i === 55) v = 3.825;
+  volts.push(v);
+}
+volts[70] = null;
+function color(v) {
+  if (v === null) return '#242424';
+  const d = Math.abs(v - mean);
+  if (v < 2.5 || v > 4.3) return '#E05050';
+  if (d > 0.05) return '#E05050';
+  if (d > 0.02) return '#FFB300';
+  if (d <= 0.005) return '#2FA80F';
+  if (d <= 0.015) return '#1B9100';
+  return '#0F6B0A';
+}
+const rows = document.getElementById('rows');
+for (let r = 0; r < 3; r++) {
+  const mrow = document.createElement('div'); mrow.className = 'mrow';
+  for (let c = 0; c < 4; c++) {
+    const m = document.createElement('div'); m.className = 'module';
+    for (let tr = 0; tr < 3; tr++) {
+      const crow = document.createElement('div'); crow.className = 'crow';
+      for (let tc = 0; tc < 3; tc++) {
+        const idx = (r * 4 + c) * 9 + tr * 3 + tc;
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (idx === 46 ? ' sel' : '');
+        const bg = color(volts[idx]);
+        cell.style.background = bg;
+        cell.style.color = textOn(bg);
+        cell.textContent = idx + 1;
+        crow.appendChild(cell);
+      }
+      m.appendChild(crow);
+    }
+    mrow.appendChild(m);
+  }
+  rows.appendChild(mrow);
+}
+const pack = document.getElementById('pack');
+pack.style.height = (rows.offsetHeight + 36) + 'px';
+frame(pack, null, null, null);
+frame(document.getElementById('gauge'), 0.684, HEX.accent, '68 %');
+
+/* Abschnitte wie in ui/Widgets.kt: Kopf tippen, Inhalt zeigen oder verbergen */
+document.querySelectorAll('.head').forEach(h => {
+  h.addEventListener('click', () => {
+    const body = h.nextElementSibling;
+    const open = body.classList.toggle('hidden');
+    h.querySelector('.a').textContent = open ? '⌄' : '⌃';
+    h.querySelector('.s').style.display = open ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

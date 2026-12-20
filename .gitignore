@@ -1,0 +1,19 @@
+# Gradle / Build
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Signatur- und Schluessel-Dateien - nie versionieren
+*.jks
+*.keystore
+*.p12
+key.properties
+
+# Betriebssystem
+Thumbs.db
+.DS_Store

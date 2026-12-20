@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Akzentblau und Grundtoene der Vorlage ("electrified") -->
+    <color name="accent">#1897CC</color>
+    <color name="cell_green">#1B9100</color>
+    <color name="dark_bg">#111111</color>
+    <color name="dark_surface">#1A1A1A</color>
+    <color name="ic_launcher_background">#111111</color>
+</resources>
